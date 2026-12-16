@@ -127,41 +127,48 @@ export default function Importer() {
   return (
     <main className="wrap">
       <div className="top">
-        <div><h1>Sienna Admin</h1><div className="muted">Upload the Excel, review, import to Shopify.</div></div>
+        <div className="brand">
+          <img src="/sienna-star.svg" alt="" />
+          <div><h1>Sienna Admin</h1><div className="muted sub">Upload the Excel, review, import to Shopify.</div></div>
+        </div>
         <button className="ghost" onClick={logout}>Sign out</button>
       </div>
 
       <section className="card">
-        <h2>1. Shopify connection</h2>
-        {!conn && <div className="muted">Checking...</div>}
+        <h2><span className="step">1</span>Shopify connection</h2>
+        {!conn && <div className="status muted"><div><i className="dot off" />Checking...</div></div>}
         {conn && conn.connected && (
-          <div className="ok">
-            <div>Connected: {conn.shopName} ({conn.domain})</div>
-            <div>Stock location: {conn.locationName || 'none'}</div>
-            <div>Online Store channel: {conn.publicationId ? 'found' : 'not found'}</div>
+          <div className="status">
+            <div><i className="dot" /><span><b>Connected:</b> {conn.shopName} <span className="muted">({conn.domain})</span></span></div>
+            <div><i className={'dot' + (conn.locationName ? '' : ' bad')} /><span>Stock location: {conn.locationName || 'none'}</span></div>
+            <div><i className={'dot' + (conn.publicationId ? '' : ' bad')} /><span>Online Store channel: {conn.publicationId ? 'found' : 'not found'}</span></div>
           </div>
         )}
-        {conn && !conn.connected && <div className="bad">Not connected. {conn.error}</div>}
+        {conn && !conn.connected && <div className="status bad"><div><i className="dot bad" />Not connected. {conn.error}</div></div>}
       </section>
 
       <section className="card">
-        <h2>2. Excel file</h2>
+        <h2><span className="step">2</span>Excel file</h2>
         <div className={'drop' + (over ? ' over' : '')}
           onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={e => { e.preventDefault(); setOver(false); loadFile(e.dataTransfer.files[0]); }}>
-          <p>Drop the .xlsx here or</p>
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M12 18v-6" /><path d="m9 15 3-3 3 3" /></svg>
+          <p>Drop the .xlsx here, or</p>
           <input key={inputKey} type="file" accept=".xlsx" onChange={e => loadFile(e.target.files[0])} aria-label="Choose Excel file" />
-          {fileName && <p className="muted">{fileName}</p>}
+          {fileName && <div><span className="file-name">{fileName}</span></div>}
         </div>
         {parseError && <p className="bad" role="alert">{parseError}</p>}
       </section>
 
       {plan && (
         <section className="card">
-          <h2>3. Check</h2>
-          <p>
-            <b>{plan.categories.filter(c => c.type === 'Category').length}</b> categories, <b>{plan.categories.filter(c => c.type === 'Subcategory').length}</b> subcategories, <b>{plan.products.length}</b> products, <b>{plan.products.reduce((n, p) => n + p.variants.length, 0)}</b> variants.
-          </p>
+          <h2><span className="step">3</span>Check</h2>
+          <div className="stats">
+            <div className="stat"><b>{plan.categories.filter(c => c.type === 'Category').length}</b><span>categories</span></div>
+            <div className="stat"><b>{plan.categories.filter(c => c.type === 'Subcategory').length}</b><span>subcategories</span></div>
+            <div className="stat"><b>{plan.products.length}</b><span>products</span></div>
+            <div className="stat"><b>{plan.products.reduce((n, p) => n + p.variants.length, 0)}</b><span>variants</span></div>
+          </div>
           {plan.errors.length === 0
             ? <p className="ok"><b>No errors.</b> The file can be imported.</p>
             : <p className="bad"><b>{plan.errors.length} error(s).</b> Fix them in the Excel and upload it again.</p>}
@@ -182,7 +189,7 @@ export default function Importer() {
 
       {plan && (
         <section className="card">
-          <h2>4. Send to the site</h2>
+          <h2><span className="step">4</span>Send to the site</h2>
           <label className="switch">
             <input type="checkbox" role="switch" checked={tech} onChange={e => setTech(e.target.checked)} />
             <span>I know coding <span className="muted">(show technical details)</span></span>
@@ -200,7 +207,7 @@ export default function Importer() {
           <input id="only" type="text" value={only} onChange={e => setOnly(e.target.value)} placeholder="e.g. SAS-TOY-01, SAS-SWAN" />
           <p className="muted">Type the Product Codes separated by commas. Leave empty to include every product in the file. Products already on the site are updated, new ones are added. A "-" in the Excel means "leave as it is".</p>
 
-          <button disabled={blocked} onClick={run}>{running ? 'Working...' : dryRun ? 'Run preview' : 'Import to the site'}</button>
+          <button disabled={blocked} onClick={run} style={{ marginTop: 4 }}>{running ? 'Working...' : dryRun ? 'Run preview' : 'Import to the site'}</button>
           {!conn?.connected && <span className="bad"> Shopify is not connected.</span>}
           {running && <div className="bar" style={{ marginTop: 14 }}><i style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></div>}
 
