@@ -2,6 +2,8 @@
 
 Online store for Sienna Art Studio: handmade art, custom pieces and personalized gifts, sold on Shopify.
 
+**Live:** https://siennaartstudio.shop
+
 The repository has two parts:
 
 | Folder | What it is |
