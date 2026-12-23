@@ -1032,6 +1032,13 @@ html[data-theme='dark'] .s-list__card::before {
   height: auto;
 }
 
+/* "made by ata" credit between the payment icons and the copyright line */
+.s-footer-credit {
+  display: flex;
+  justify-content: center;
+  padding: 1.6rem 0 0.6rem;
+}
+
 /* ---------- Form error states ---------- */
 :root {
   --s-err: #a8402e;
